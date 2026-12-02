@@ -12,12 +12,13 @@ Bring it into the AI assistant you already use.</p>
 <a href="docs/chatgpt.md"><img alt="Add to ChatGPT" src="https://img.shields.io/badge/Add_to-ChatGPT-FF5B14?style=for-the-badge&logo=openai&logoColor=white"></a>
 </p>
 
-Connected, your assistant works directly with [Commercializer](https://commercializer.ai) with **zero company-profile lock** and **one full-access API key** (or browser sign-in). It reads 91 governed registers (FDA clearances and approvals, EU and global registrations, recalls and adverse event reports, registered trials, patents, Medicare coverage and rates, payments to clinicians, public tenders, and SEC filings), cites every record it uses, exports CSV/JSONL/Parquet slices, keeps findings in shared workspace memory, sets daily or weekly watches, and runs 34 structured workflows.
+Connected, your assistant works directly with [Commercializer](https://commercializer.ai) with **zero company-profile lock** and **one full-access API key** (or browser sign-in). It reads 100 governed registers covering 367 published datasets (FDA clearances and approvals, EU and global registrations, MDR/IVDR/21 CFR clauses, recalls and adverse event reports, epidemiology, 51 medical taxonomies, registered trials, patents, Medicare and global reimbursement, hospitals, clinicians, public tenders, and SEC filings), cites every record it uses, exports CSV/JSONL/Parquet slices, keeps findings in shared workspace memory, sets daily or weekly watches, and runs 36 structured workflows.
 
 Everything it does happens as you, in the workspace you choose, and is listed on the **MCP** page of your workspace under
 its name, where you can disconnect it at any time.
 
-- **The server:** `https://commercializer.ai/mcp` (Streamable HTTP; sign in with OAuth 2.1, or use an API key).
+- **The MCP server:** `https://commercializer.ai/mcp` (Streamable HTTP; sign in with OAuth 2.1, or use an API key).
+- **Direct REST Data API:** `https://commercializer.ai/api/v1` (OpenAPI 3.1 at [`https://commercializer.ai/api/v1/openapi.json`](https://commercializer.ai/api/v1/openapi.json), sharing the exact same `czk_…` Bearer key and daily quota).
 - **This repository:** [`github.com/Commercializer-ai/commercializer-mcp`](https://github.com/Commercializer-ai/commercializer-mcp), the plugin and a guide for every assistant.
 - **The page:** [commercializer.ai/product/assistant](https://commercializer.ai/product/assistant).
 - **Let the assistant set itself up:** give it [`https://commercializer.ai/mcp/llms.txt`](https://commercializer.ai/mcp/llms.txt). It says how to connect from
@@ -76,7 +77,7 @@ It is also listed in the [MCP Registry](https://registry.modelcontextprotocol.io
 
 [Every tool](docs/tools.md), with what it reads or changes. In short:
 
-- **Read 91 registers, batch, export & score:** `resolve`, `company_footprint`, `company_profile`, `device_trace`,
+- **Read 100 registers (367 datasets), batch, export & score:** `resolve`, `company_footprint`, `company_profile`, `device_trace`,
   `graph_compare`, `lookup`, `trials_find`, `recalls_find`, `document_search`, `document_get`, `list_registers`,
   `read_register`, `batch_read`, `export_register` (CSV/JSONL/Parquet), `changes_since` (7 streams), and `run_wsp` (9 medtech risk models).
   Every answer starts with a `[read dr_…]` citation ID.

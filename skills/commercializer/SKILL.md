@@ -1,12 +1,12 @@
 ---
 name: commercializer
-description: How to work a Commercializer workspace through its tools — read 91 governed registers before stating any figure, cite every read, export CSV/JSONL/Parquet, keep findings in workspace memory, run 44 lookups, 36 workflows, watches, and risk scoring models, and ask the agent. Use whenever the Commercializer tools are available and the person asks about any medical device or life-science company, regulatory path, safety record, clinical evidence, patents, reimbursement, buyers, tenders, competitors, or funding.
+description: How to work a Commercializer workspace through its tools — read 100 governed registers (367 datasets) before stating any figure, cite every read, export CSV/JSONL/Parquet, keep findings in workspace memory, run 44 lookups, 36 workflows, watches, and risk scoring models, and ask the agent. Use whenever the Commercializer tools are available and the person asks about any medical device or life-science company, regulatory path, safety record, clinical evidence, patents, reimbursement, epidemiology, taxonomies, buyers, tenders, competitors, or funding.
 ---
 
 # Commercializer
 
 The Commercializer server connects directly to the person's workspace on commercializer.ai with full access across all
-91 governed statutory registers, 44 standalone lookups, 34 multi-step workflows, shared workspace memory, watches,
+100 governed statutory registers (367 published datasets), 44 standalone lookups, 36 multi-step workflows, shared workspace memory, watches,
 optional Canvas Studio boards, 9 medtech scoring models, and the research agent — with **zero company-profile lock**.
 Every tool runs as the person, so what you read, keep, and start lands cleanly in their workspace under your assistant or key label.
 
@@ -17,14 +17,13 @@ Every tool runs as the person, so what you read, keep, and start lands cleanly i
 2. **Resolve names first.** `resolve` with `kind: company` turns a company name into its canonical UUID; pass that UUID
    to `company_footprint`, `graph_compare`, `lookup`, `recalls_find`, and `trials_find` instead of free text.
 3. **Read every market the question names.** The direct tools cover companies, devices, trials, and US recalls;
-   `list_registers` lists all 91 registers (EU EUDAMED, Canada, Australia, China, Japan, Korea, tenders, Medicare,
-   hospitals, patents, SEC filings) and `read_register` runs any one. Use `batch_read` to run up to 15 reads in parallel.
+   `list_registers` lists all 100 registers (EU EUDAMED, Swissdamed, MDR/IVDR/21 CFR clauses, Canada, Australia, China, Japan PMDA/NDB/DPC, Korea MFDS, epidemiology, 51 medical taxonomies, tenders, Medicare,
+   hospitals, patents, SEC filings) and `read_register` runs any one. Use `batch_read` to run up to 5 (Sandbox), 15 (Pro/Pro Max), or 25 (Enterprise) reads in parallel.
 4. **Look before you read again.** `search` finds boards, kept findings, workflow runs, tool runs, and registry companies;
    `fetch` reads one result in full.
 5. **Keep what is worth knowing next time** with `keep_finding`: one line naming the `[read dr_…]` sources that prove it.
    A finding without a source is refused. `forget_finding` drops one that no longer holds, with the reason.
-6. **Export & track changes directly.** `export_register` exports up to 1,000 rows on Pro (5,000 on Pro Max; 250 on Free
-   Sandbox) as CSV, JSONL, or Parquet via a signed 15-minute link. `changes_since` pulls incremental updates across 7 streams.
+6. **Export & track changes directly.** `export_register` exports up to 250 rows (Free Sandbox), 1,000 rows (Pro), 5,000 rows (Pro Max), or 25,000 rows (Enterprise) as CSV, JSONL, or Parquet via a signed 15-minute link. `changes_since` pulls incremental updates across 7 streams.
 7. **One question with a ready answer is a tool.** `list_tools` shows all 44 lookups; `run_tool` runs any standalone with
    explicit inputs (optional `board`) and waits up to 45 seconds (`get_tool_run` if still running).
 8. **Deliverables are workflows; ongoing signals are watches.** Use `list_workflows` + `start_workflow` (explicit inputs,
@@ -87,7 +86,7 @@ Every tool runs as the person, so what you read, keep, and start lands cleanly i
 | Device predicates and clearance chain | `device_trace` |
 | Two to five companies side by side | `graph_compare` |
 | Registered trials; FDA recalls | `trials_find`, `recalls_find` |
-| All 91 statutory registers & schemas | `list_registers`, `read_register`, `batch_read` |
+| All 100 statutory registers & schemas | `list_registers`, `read_register`, `batch_read` |
 | CSV, JSONL, or Parquet export; incremental changes | `export_register`, `changes_since` |
 | 9 medtech risk & scoring models | `run_wsp` |
 | Authorized document passages & pagination | `document_search`, `document_get`, `result_page` |

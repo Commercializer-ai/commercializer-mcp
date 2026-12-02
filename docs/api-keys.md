@@ -1,16 +1,34 @@
 # API keys
 
 An API key lets a script, a CI job, the Copilot coding agent or any client that cannot open a browser use Commercializer
-as you, in one workspace. It works on the MCP server, and nowhere else.
+as you, in one workspace. It works on both the MCP server (`https://commercializer.ai/mcp`) and the Direct REST Data API (`https://commercializer.ai/api/v1`), sharing the same workspace daily read quota.
 
 ## Make a key
 
 1. Open [commercializer.ai/assistants](https://commercializer.ai/assistants) (the **MCP** page of your workspace).
 2. Enter an optional label (for example `Cursor`, `CI`, or `Laptop`) and press **Create API key**.
-3. Copy it. It starts `czk_`, grants **full access** to all 39 MCP tools with zero permission checkboxes and zero company-profile lock, and is **shown once**; only its last four characters are kept.
+3. Copy it. It starts `czk_`, grants **full access** to all 39 MCP tools and all 8 Direct REST Data API endpoints (OpenAPI 3.1 at `https://commercializer.ai/api/v1/openapi.json`) with zero permission checkboxes and zero company-profile lock, and is **shown once**; only its last four characters are kept.
 
 A key signs as the person who made it, in the workspace it was made in, with full workspace access. A viewer cannot make
 one.
+
+## Use it on the Direct REST Data API (`v1`)
+
+Send the same `Authorization: Bearer $COMMERCIALIZER_KEY` header to `https://commercializer.ai/api/v1/*`:
+
+```sh
+# List all 100 curated registers admitted by your plan
+curl https://commercializer.ai/api/v1/registers \
+  -H "Authorization: Bearer $COMMERCIALIZER_KEY"
+
+# Query any governed register directly (with [read dr_...] receipt)
+curl -X POST https://commercializer.ai/api/v1/registers/global_device_registers_find \
+  -H "Authorization: Bearer $COMMERCIALIZER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"register":"swissdamed","limit":5}'
+```
+
+Available endpoints (documented at `https://commercializer.ai/api/v1/openapi.json`): `GET /api/v1/registers`, `POST /api/v1/registers/:name`, `POST /api/v1/registers/batch` (5 Sandbox / 15 Pro & Pro Max / 25 Enterprise), `POST /api/v1/query` (governed SQL, Pro+), `POST /api/v1/exports` (CSV/JSONL signed link), `GET /api/v1/changes`, and `POST /api/v1/wsp/:model`.
 
 ## Use it on the MCP server
 

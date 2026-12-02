@@ -36,8 +36,8 @@ workspace, or, where you cannot change your own configuration, give them the exa
 ## Check it works
 
 Call `list_registers` or `resolve` (for example `resolve` with `kind: "company"`, `text: "Medtronic"`). Every API key
-and browser sign-in has full workspace access across all 91 governed registers, exports, memory, watches, 44 lookups,
-34 MCP workflows, optional Canvas Studio boards, and the agent — with **zero company-profile lock**. Daily MCP read usage and caps (`25/day` Free Sandbox, `1,000/day` Pro, `3,000/day` Pro Max, `5,000+/day` Enterprise) are visible live on `commercializer.ai/assistants` and `/billing`.
+and browser sign-in has full workspace access across all 100 governed registers (367 published datasets), the Direct REST Data API (`https://commercializer.ai/api/v1`, OpenAPI 3.1 at `https://commercializer.ai/api/v1/openapi.json`), exports, memory, watches, 44 lookups,
+36 MCP workflows, optional Canvas Studio boards, and the agent — with **zero company-profile lock**. Daily API/MCP read usage and caps (`25/day` Free Sandbox, `1,000/day` Pro, `3,000/day` Pro Max at `60 req/min` burst, `10,000+/day` Enterprise) are visible live on `commercializer.ai/assistants` and `/billing`.
 
 ## Upgrading from an earlier connection
 

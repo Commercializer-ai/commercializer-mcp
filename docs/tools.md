@@ -30,10 +30,10 @@ Every answer starts with `[read dr_…]`, the id to cite and to keep a finding f
 | `document_search` | Read | Passages from authorised document collections. |
 | `document_get` | Read | A citable passage in full. |
 | `result_page` | Read | The rest of a long answer, from the cursor it gave (up to 5 pages per cursor; narrow filters for broader queries). |
-| `list_registers` | Read | All 91 governed registers your workspace plan admits, by name: EU registrations, certificates and registered companies; Canadian, Australian and Chinese device registers; Japanese and Korean procedure volumes; Medicare payment rates; US device listings and adverse event reports; patents, published studies, filings and holders; plus public tenders, buyers, hospitals, clinicians and direct queries on Pro and Pro Max. Asked by name, their input schemas. |
-| `read_register` | Read | Runs one register from `list_registers` with its arguments (subject to your workspace's daily register read budget). |
-| `batch_read` | Read | Runs up to 15 governed register reads in parallel inside one call. |
-| `export_register` | Read | Exports up to 1,000 rows on Pro (5,000 on Pro Max; 250 on Free Sandbox) as CSV, JSONL, or Parquet via a signed 15-minute link. |
+| `list_registers` | Read | All 100 governed registers (covering 367 published datasets) your workspace plan admits, by name: US/EU/CH/JP/KR/CA/AU/CN/IL/ZA/SEA device registrations, EU MDR/IVDR & 21 CFR statutory clauses, recalls & MAUDE safety reports, epidemiology & disease burden (IHME/WHO/CDC), 51 medical taxonomies (EMDN/ICD/CPT/LOINC/SNOMED), Japanese/UK/French/German/US reimbursement & procedure volumes, drugs/trials/ChEMBL, patents, scientific literature & SEC filings; plus global hospitals, procurement notices, public tenders, clinicians and direct SQL queries on Pro and Pro Max. Asked by name, their input schemas. |
+| `read_register` | Read | Runs one register from `list_registers` with its arguments (subject to your workspace's daily API/MCP register read budget). |
+| `batch_read` | Read | Runs up to 5 (Free Sandbox), 15 (Pro / Pro Max), or 25 (Enterprise) governed register reads in parallel inside one call. |
+| `export_register` | Read | Exports up to 250 rows (Free Sandbox), 1,000 rows (Pro), 5,000 rows (Pro Max), or 25,000 rows (Enterprise) as CSV, JSONL, or Parquet via a signed 15-minute link. |
 | `changes_since` | Read | Pulls incremental statutory updates since an ISO date across 7 feeds (recalls, clearances, warning letters, safety notices, SEC filings, tenders, coverage policies). |
 | `run_wsp` | Read | Runs one of 9 specialized medtech scoring models (MAUDE hazards, 510(k) predicate fit, patent FTO, tender pricing, KOL matching, corporate families). |
 
