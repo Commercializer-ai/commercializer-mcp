@@ -27,7 +27,7 @@ its name, where you can disconnect it at any time.
 
 | Assistant | Fastest way | Full guide |
 | --- | --- | --- |
-| **ChatGPT** | Plugins → Add → Add custom MCP server, URL `https://commercializer.ai/mcp`, OAuth | [ChatGPT](docs/chatgpt.md) |
+| **ChatGPT** | Settings → Apps & Connectors → Create connector, URL `https://commercializer.ai/mcp`, OAuth | [ChatGPT](docs/chatgpt.md) |
 | **Claude** (claude.ai, desktop, mobile) | Customize → Connectors → Add → Add custom connector | [Claude](docs/claude-ai.md) |
 | **Claude Code** | `/plugin marketplace add Commercializer-ai/commercializer-mcp` | [Claude Code](docs/claude-code.md) |
 | **GitHub Copilot** (VS Code, Copilot CLI, JetBrains, Visual Studio) | [Add to VS Code](https://vscode.dev/redirect/mcp/install?name=commercializer&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fcommercializer.ai%2Fmcp%22%7D) or `copilot plugin marketplace add Commercializer-ai/commercializer-mcp` | [GitHub Copilot](docs/github-copilot.md) |
@@ -97,7 +97,7 @@ Try:
 ## Privacy and control
 
 - It works as you, in the one workspace you approved, and can do only what you can do there.
-- Every read, finding and run it makes is marked with its name on the MCP page and on the profile.
+- Every read, finding and run it makes is marked with its name on the MCP page (`/assistants`) and in workspace memory.
 - Disconnect an assistant or revoke a key on the MCP page; it stops at once.
 - Workflow runs and research count against your workspace's plan, as the app's own do.
 

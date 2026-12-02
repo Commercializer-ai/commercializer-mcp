@@ -22,7 +22,7 @@ workspace, or, where you cannot change your own configuration, give them the exa
 | --- | --- |
 | Claude Code | `claude mcp add --transport http commercializer https://commercializer.ai/mcp`, then the person runs `/mcp` and authenticates. Or the plugin: `/plugin marketplace add Commercializer-ai/commercializer-mcp` and `/plugin install commercializer@commercializer`. |
 | Claude (claude.ai, desktop) | The person adds it: Customize → Connectors → Add → Add custom connector, URL above, then Connect. |
-| ChatGPT | The person adds it: Plugins → Add → Add custom MCP server, URL above, authentication OAuth, then Connect. |
+| ChatGPT | The person adds it: Settings → Apps & Connectors → Create connector, URL above, authentication OAuth, then Connect. |
 | Codex | `codex mcp add commercializer --url https://commercializer.ai/mcp` then `codex mcp login commercializer`. |
 | Cursor | Add `{"mcpServers": {"commercializer": {"url": "https://commercializer.ai/mcp"}}}` to `~/.cursor/mcp.json`, then sign in (Tools & MCP → Needs login, or `cursor-agent mcp login commercializer`). |
 | GitHub Copilot (VS Code) | Add `{"servers": {"commercializer": {"type": "http", "url": "https://commercializer.ai/mcp"}}}` to `mcp.json`, or `code --add-mcp '{"name":"commercializer","type":"http","url":"https://commercializer.ai/mcp"}'`; VS Code signs in when a tool first runs. |
@@ -36,8 +36,8 @@ workspace, or, where you cannot change your own configuration, give them the exa
 ## Check it works
 
 Call `list_registers` or `resolve` (for example `resolve` with `kind: "company"`, `text: "Medtronic"`). Every API key
-and browser sign-in has full workspace access across all 91 governed registers, exports, memory, watches, 44 tools,
-36 workflows, optional Canvas Studio boards, and the agent — with **zero company-profile lock**.
+and browser sign-in has full workspace access across all 91 governed registers, exports, memory, watches, 44 lookups,
+34 MCP workflows, optional Canvas Studio boards, and the agent — with **zero company-profile lock**. Daily MCP read usage and caps (`25/day` Free Sandbox, `1,000/day` Pro, `3,000/day` Pro Max, `5,000+/day` Enterprise) are visible live on `commercializer.ai/assistants` and `/billing`.
 
 ## Upgrading from an earlier connection
 
