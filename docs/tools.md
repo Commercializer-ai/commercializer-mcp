@@ -1,6 +1,6 @@
 # The tools
 
-Every tool runs as you, in the workspace you approved. **Reads** change nothing. **Writes** add something (a finding, a
+Every tool runs as you, in the workspace you approved, with full access and zero company-profile lock. **Reads** change nothing. **Writes** add something (a finding, a
 tool answer, a run, a watch, a question to the agent). **Removes** stop or drop something. Each tool tells your assistant which it is,
 so the assistant can ask you first.
 
@@ -8,10 +8,10 @@ so the assistant can ask you first.
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `search` | Read | Finds what a query names in the workspace (profiles, kept findings, workflow runs) and the registry companies by that name. |
-| `fetch` | Read | One `search` result in full: a profile, a kept finding with its sources, a run with its step headlines, or a registry company's footprint (a cited register read). |
-| `list_profiles` | Read | The companies your workspace holds, and your own profiles in your other workspaces. |
-| `get_profile` | Read | A company as you described it and the findings kept about it, with their sources and age. |
+| `search` | Read | Finds boards, kept findings, workflow runs, tool runs, and registry companies matching a query. |
+| `fetch` | Read | One `search` result in full: a Canvas board (`bd_…`), a kept finding with its sources, a tool run (`tr_…`), a workflow run, or a registry company's footprint (a cited register read). |
+| `list_boards` | Read | Optional Canvas Studio boards in your workspace. |
+| `get_board` | Read | One Canvas Studio board with its description, parameters, and wired nodes. |
 
 ## The registers
 
@@ -29,16 +29,20 @@ Every answer starts with `[read dr_…]`, the id to cite and to keep a finding f
 | `recalls_find` | Read | FDA device recalls with their 510(k) and PMA numbers. |
 | `document_search` | Read | Passages from authorised document collections. |
 | `document_get` | Read | A citable passage in full. |
-| `result_page` | Read | The rest of a long answer, from the cursor it gave. |
-| `list_registers` | Read | Every other register by name: EU registrations, certificates and registered companies; Canadian, Australian and Chinese device registers; Japanese and Korean procedure volumes; public tenders and buyers; Medicare payment rates; hospitals and clinicians; US device listings and adverse event reports; patents, published studies, filings and holders. Asked by name, their input schemas. |
-| `read_register` | Read | Runs one register from `list_registers` with its arguments. |
+| `result_page` | Read | The rest of a long answer, from the cursor it gave (up to 5 pages per cursor; narrow filters for broader queries). |
+| `list_registers` | Read | All 91 governed registers your workspace plan admits, by name: EU registrations, certificates and registered companies; Canadian, Australian and Chinese device registers; Japanese and Korean procedure volumes; Medicare payment rates; US device listings and adverse event reports; patents, published studies, filings and holders; plus public tenders, buyers, hospitals, clinicians and direct queries on Pro and Pro Max. Asked by name, their input schemas. |
+| `read_register` | Read | Runs one register from `list_registers` with its arguments (subject to your workspace's daily register read budget). |
+| `batch_read` | Read | Runs up to 15 governed register reads in parallel inside one call. |
+| `export_register` | Read | Exports up to 1,000 rows on Pro (5,000 on Pro Max; 250 on Free Sandbox) as CSV, JSONL, or Parquet via a signed 15-minute link. |
+| `changes_since` | Read | Pulls incremental statutory updates since an ISO date across 7 feeds (recalls, clearances, warning letters, safety notices, SEC filings, tenders, coverage policies). |
+| `run_wsp` | Read | Runs one of 9 specialized medtech scoring models (MAUDE hazards, 510(k) predicate fit, patent FTO, tender pricing, KOL matching, corporate families). |
 
 ## What is kept
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `recall_findings` | Read | The findings kept about a company that bear on a query; a finding the registers have revised since is marked stale. |
-| `keep_finding` | Write | Keeps one finding in one line, citing the reads that show it; shown on the profile with your assistant's name. |
+| `recall_findings` | Read | Findings kept in workspace memory that bear on a query; a finding the registers have revised since is marked stale. |
+| `keep_finding` | Write | Keeps one finding in one line, citing the `[read dr_…]` reads that show it; shown in workspace memory with your assistant's name. |
 | `forget_finding` | Remove | Drops a kept finding that no longer holds, with the reason; the record of it stays. |
 
 ## Tools
@@ -48,46 +52,51 @@ One question answered in a minute or two, the same answer as the Tools page on c
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `list_tools` | Read | Every tool, with what it answers, its inputs with the values your profile fills them with, and the workflows that go deeper; `category` narrows it to one kind. |
-| `run_tool` | Write | Runs one and waits up to 45 seconds for the answer. The same inputs answered today come back at no cost. Draws on your plan's monthly agent use. |
+| `list_tools` | Read | All 44 standalone lookups with their inputs and follow-up workflows; `category` narrows it to one kind; optional `board` prefills from a Canvas board. |
+| `run_tool` | Write | Runs one standalone with explicit `inputs` (or optional `board`) and waits up to 45 seconds for the answer. Same inputs answered today come back at no cost. |
 | `get_tool_run` | Read | A tool answer that was still running: running, failed with why, or done with its rows and sources. |
 
 ### The 44 tools
 
 | Kind | Tools |
 | --- | --- |
-| Patents and IP | Claim elements · Nearest patents · FTO screen · New filings near me · Patent status check · Patent whitespace |
-| Regulatory route | Product code finder · Device name finder · Predicate finder · Standards cited · Regulation search · MDR class · 510(k) change test · Company devices, every register · Launching everywhere · US pathway · Post-market duties · Filing checklist by market |
+| Identity and registers | Product code finder · Device name finder · Company devices, every register · Your lists |
+| Market access | Predicate finder · Regulation search · MDR class · 510(k) change test · Launching everywhere · US pathway · Filing checklist by market |
+| Obligations | Post-market duties |
+| Evidence | Standards cited · Question map · Evidence for a claim · Trial search · CROs and trial sites · Endpoints in use |
 | Safety | Adverse events · Recalls in a code · Hazards in a code |
-| Clinical evidence | Question map · Evidence for a claim · Trial search · CROs and trial sites · Endpoints in use |
-| Market, payment and buyers | IVF labs · Patient voices · Medicare payment · Open tenders · Who wins tenders · Who distributes in my market · Who does the procedure · Clinicians a company pays · Your lists |
-| Competitors | Claims rivals can make · Who sells in my code · Rivals before revenue · Rival financials · Who owns it |
+| Patents | Claim elements · Nearest patents · FTO screen · Patent status check · Patent whitespace |
+| Demand and payment | Medicare payment · Open tenders · Who wins tenders · Who distributes in my market |
+| Accounts | IVF labs · Who does the procedure |
+| Rivals | Claims rivals can make · Clinicians a company pays · Who sells in my code · Rivals before revenue · Rival financials · Who owns it |
 | Funding | Who's investing in my space · Is this fund still investing · Money without equity · Who to meet on a trip |
+| Voice and need | Patient voices |
+| Watch | New filings near me |
 
 ## Workflows and watches
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `list_workflows` | Read | The workflows you can run on a profile, with what each delivers, its steps, its inputs filled from the profile and whether your plan runs it. |
-| `start_workflow` | Write | Starts one; counts against your plan. |
+| `list_workflows` | Read | Workflows runnable in this workspace, with deliverables, steps, input fields, and plan access — no company profile required. |
+| `start_workflow` | Write | Starts one with explicit `intake` inputs (optional `board`); counts against your plan. |
 | `get_workflow_run` | Read | A run's state, each step's headline, and the question when a step waits. |
 | `get_workflow_step` | Read | One saved step in full, with its sources. |
 | `answer_checkpoint` | Write | Answers a step's question with your choice; changing an answer runs only the steps it affects. |
 | `note_workflow_run` | Write | A note the run reads at its next question. |
 | `stop_workflow_step` | Remove | Ends the running step with what it has. |
-| `list_watches` | Read | Workflows set to run again, with their last run. |
-| `start_watch` | Write | Runs a workflow again every day, week or month. |
-| `stop_watch` | Remove | Stops a watch; its runs stay. |
+| `list_watches` | Read | Active daily or weekly watches in the workspace. |
+| `start_watch` | Write | Monitors a company, FDA product code, patent, CPC class, tender, trial, fund, or workflow daily or weekly. |
+| `stop_watch` | Remove | Stops a watch. |
 
-### The 29 workflows
+### The 36 workflows
 
 | Pack | Workflows |
 | --- | --- |
-| Regulatory | Competitor regulatory footprint · Technology landscape · Launch readiness · Change assessment · Holdings and duties · Signal watch · Evidence bar · Clinical tier · Submission checklist · Safety burden · Similar patents |
-| Evidence | Clinical evidence mapper · Trial map |
-| Commercial | Patent whitespace · Business model · Market entry · Market case · Clinician and KOL map · Market whitespace · Provider targeting · Tender and bid watch |
+| Regulatory | Add a product · Competitor regulatory footprint · Technology landscape · Launch readiness · Change assessment · Holdings and duties · Signal watch · Evidence bar · Clinical tier · Submission checklist · Safety burden · Similar patents · Portfolio reconciliation |
+| Evidence | Clinical evidence mapper · Trial map · Rival claims |
+| Commercial | Patent whitespace · Business model · Market entry · Market case · Clinician and KOL map · Market whitespace · Provider targeting · Lab targeting · Accounts and whitespace · Tender and bid watch |
 | Capital | Raise plan · Competitor financial watch · Acquisition and partner screen · Ownership watch |
-| Innovation | Need finding · Need sizing · Value proposition |
+| Innovation | Patient voice · Recorded work · Need finding · Need sizing · Value proposition |
 | Programme | Company analysis |
 
 ## The agent

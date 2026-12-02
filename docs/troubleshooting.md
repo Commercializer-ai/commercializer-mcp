@@ -15,7 +15,7 @@
 | What you see | Why | What to do |
 | --- | --- | --- |
 | **401** / "needs authentication" | not signed in, the token expired, or the assistant was disconnected | sign in again; check the **MCP** page that it is still listed |
-| **405** on `GET /mcp` | the server answers `POST` only; there is no event stream | nothing: clients fall back to `POST`. A client that requires a stream needs `mcp-remote` ([other clients](other-clients.md)) |
+| **405** on `GET /mcp` | the server answers `POST` only (optional SSE progress streams on `POST` with `Accept: text/event-stream`) | nothing: clients fall back to `POST`. A stdio-only client uses `mcp-remote` ([other clients](other-clients.md)) |
 | **429** / "Too many calls in a minute" | the per-connection rate limit | wait a minute |
 | no tools, no error (Antigravity) | the entry uses `url` or `httpUrl` | use `serverUrl` |
 | the server failed at start and never retried (Claude Code) | it was down or unauthenticated at start | `/mcp` → **Reconnect** |
@@ -24,11 +24,10 @@
 
 | What you see | Why | What to do |
 | --- | --- | --- |
-| "This workspace has no company yet" | no company is set up in the workspace | set your company up on commercializer.ai, or name a profile from `list_profiles` |
-| "This workspace holds 3 companies: pass `profile`" | the call named no company and the workspace holds several | pass one of the ids it lists |
-| a workflow is "not in the plan" | your plan does not run it | `list_workflows` names the plan that does |
-| a workflow "refuses to start" | it reads a product and the profile has none | add a product on the profile's plan pages |
-| `keep_finding` is refused | the finding names no source, or a read this workspace cannot see | cite the `[read dr_…]` ids the reads returned |
+| `Unknown tool get_profile` or `list_profiles` | your client or plugin cached an older v1.x tool list — company profiles were removed | reconnect/refresh the `commercializer` server in your client, start a fresh chat, and update `commercializer-mcp` to `v2.0.0`. No new API key is needed. |
+| "Pro plan required for this register" | hospital, clinician, payment, or tender register requested from Free Sandbox | upgrade to **Pro** (`$99/seat/mo`) or **Pro Max** (`$199/seat/mo`) on `commercializer.ai/billing` |
+| "This month's agent use is used" | workspace reached its monthly AI compute pool | upgrade from Pro (`$25/seat/mo`) to **Pro Max** (`$100/seat/mo`, 4× compute & 3,000 MCP reads/day) on Billing |
+| `keep_finding` is refused | the finding names no source, or a figure is not grounded in the cited reads | cite the `[read dr_…]` ids returned by the register reads |
 | a figure has no `[read …]` id | the assistant answered from its own knowledge | ask it to read the registers and cite |
 
 ## Still stuck

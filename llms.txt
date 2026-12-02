@@ -5,7 +5,7 @@
 - MCP server: https://commercializer.ai/mcp
 - The plugin, its skills and a guide for every assistant: https://github.com/Commercializer-ai/commercializer-mcp
 - This guide: https://commercializer.ai/mcp/llms.txt
-- The page: https://commercializer.ai/product/assistant
+- The page: https://commercializer.ai/docs
 - Connected assistants and API keys: https://commercializer.ai/assistants (the MCP page of the person's workspace)
 
 This page is written for an AI assistant. If a person gave you this, connect yourself to their Commercializer
@@ -13,8 +13,7 @@ workspace, or, where you cannot change your own configuration, give them the exa
 
 ## The server
 
-- **URL:** `https://commercializer.ai/mcp`, MCP over Streamable HTTP (`POST`, JSON-RPC, JSON answers; no event stream,
-  no session; `GET` answers 405).
+- **URL:** `https://commercializer.ai/mcp`, MCP over Streamable HTTP (`POST`, JSON-RPC, JSON answers or optional SSE progress when `Accept: text/event-stream` is sent; `GET` answers 405).
 - **Sign-in:** OAuth 2.1 with PKCE (S256). An unauthenticated request answers 401 with
   `WWW-Authenticate: Bearer resource_metadata="https://commercializer.ai/.well-known/oauth-protected-resource"`; from there
   the authorization server metadata is `https://commercializer.ai/.well-known/oauth-authorization-server`. Register with
@@ -44,10 +43,16 @@ workspace, or, where you cannot change your own configuration, give them the exa
 
 ## Check it works
 
-Call `get_profile`. It returns the person's company as they described it and the findings kept about it. Greet them with
-the company's name. If the workspace holds several companies, it answers with their ids: ask which one, and pass it as
-`profile` from then on. If it answers that the workspace has no company yet, call `list_profiles` and tell them to set
-their company up on commercializer.ai.
+Call `list_registers` or `resolve` (for example `resolve` with `kind: "company"`, `text: "Medtronic"`). Every API key
+and browser sign-in has full workspace access across all 91 governed registers, exports, memory, watches, 44 tools,
+36 workflows, optional Canvas Studio boards, and the agent — with **zero company-profile lock**.
+
+## Upgrading from an earlier connection
+
+Existing API keys (`czk_…`) and OAuth grants were automatically upgraded to full access with zero company-profile lock —
+no new key is needed. If your assistant still shows old company-profile errors or calls removed legacy profile tools,
+start a fresh chat or reconnect the `commercializer` server so it loads the updated 39-tool list, and update the
+`Commercializer-ai/commercializer-mcp` plugin to `v2.0.0`.
 
 ## API keys
 
@@ -56,12 +61,11 @@ as you, in one workspace. It works on the MCP server, and nowhere else.
 
 ### Make a key
 
-1. On [commercializer.ai](https://commercializer.ai), open the **MCP** page of the workspace the key should reach.
-2. **Connect an assistant**, choose the client (or **A script or your own code**), then **An API key**.
-3. Name it for where it will live (`CI`, `Build server`), **Continue**, and copy it. It starts `czk_` and is **shown
-   once**; only its last four characters are kept to tell keys apart.
+1. Open [commercializer.ai/assistants](https://commercializer.ai/assistants) (the **MCP** page of your workspace).
+2. Enter an optional label (for example `Cursor`, `CI`, or `Laptop`) and press **Create API key**.
+3. Copy it. It starts `czk_`, grants **full access** to all 39 MCP tools with zero permission checkboxes and zero company-profile lock, and is **shown once**; only its last four characters are kept.
 
-A key signs as the person who made it, in the workspace it was made in, with that person's role. A viewer cannot make
+A key signs as the person who made it, in the workspace it was made in, with full workspace access. A viewer cannot make
 one.
 
 ### Use it on the MCP server
@@ -94,7 +98,7 @@ const client = new Client({ name: 'my-script', version: '1.0.0' });
 await client.connect(new StreamableHTTPClientTransport(new URL('https://commercializer.ai/mcp'), {
   requestInit: { headers: { Authorization: `Bearer ${process.env.COMMERCIALIZER_KEY}` } },
 }));
-const profile = await client.callTool({ name: 'get_profile', arguments: {} });
+const regs = await client.callTool({ name: 'list_registers', arguments: {} });
 ```
 
 In Python, after `pip install mcp`:
@@ -109,7 +113,7 @@ async def main():
     async with streamablehttp_client("https://commercializer.ai/mcp", headers=headers) as (read, write, _):
         async with ClientSession(read, write) as session:
             await session.initialize()
-            print(await session.call_tool("get_profile", {}))
+            print(await session.call_tool("list_registers", {}))
 
 asyncio.run(main())
 ```
@@ -135,92 +139,112 @@ asyncio.run(main())
 
 ## How to work
 
-The Commercializer server is the person's workspace on commercializer.ai: the companies it holds, as many as its plan
-covers, each a profile with the competitors it tracks. Every tool runs as the person, through the same functions the app
-uses, so what you read, keep and start lands where they see it, marked with your name. The server's instructions carry
-the company's profile when the workspace holds one, and each company's id when it holds several: then pass `profile`
-to every tool that takes one.
+The Commercializer server connects directly to the person's workspace on commercializer.ai with full access across all
+91 governed statutory registers, 44 standalone lookups, 34 multi-step workflows, shared workspace memory, watches,
+optional Canvas Studio boards, 9 medtech scoring models, and the research agent — with **zero company-profile lock**.
+Every tool runs as the person, so what you read, keep, and start lands cleanly in their workspace under your assistant or key label.
 
 ### Rules
 
 1. **Read before you state a figure.** Every register answer starts with `[read dr_…]`; cite that id beside the figure.
-   Where the registers hold no answer, say so. Never invent a record, a clearance, a tender, a price or a date.
+   Where the registers hold no answer, say so. Never invent a record, a clearance, a tender, a price, or a date.
 2. **Resolve names first.** `resolve` with `kind: company` turns a company name into its canonical UUID; pass that UUID
-   to `company_footprint`, `graph_compare`, `lookup`, `recalls_find` and `trials_find` instead of free text.
-3. **Read every market the question names.** The reads listed as tools cover companies, devices, trials and US
-   recalls; `list_registers` names every other register (EU, Canada, Australia, China, Japan, Korea, tenders, Medicare,
-   hospitals) and `read_register` runs one. Never answer for a market from US records alone. When a market reads zero,
-   resolve the company with `family: true` and read again with its relations, or read the register by the local
-   affiliate's name.
-4. **Look before you read again.** `search` finds what the workspace already holds (profiles, kept findings, workflow
-   runs) and the registry companies by a name; `fetch` reads one result in full.
-5. **Keep what is worth knowing next time** with `keep_finding`: one line, naming the reads that show it. A finding
-   without a source is refused. `forget_finding` drops one that no longer holds, with the reason. Never keep a guess.
-6. **One question with a ready answer is a tool.** A US pathway, open tenders, who wins tenders, an FTO screen, a trial
-   landscape, how Medicare pays: `list_tools` shows the 44 tools with their inputs filled from the profile; `run_tool` answers
-   one in a minute or two (read it with `get_tool_run` if it is still running). Give its rows with their sources and
-   offer the workflow its `next` names.
-7. **Deliverables are workflows.** For a structured answer use `list_workflows`, then `start_workflow`; follow it with
-   `get_workflow_run`, and when a step waits, show the person its question and choices and send their choice with
-   `answer_checkpoint`. `start_watch` keeps a deliverable current. Runs and watches count against the workspace's plan;
-   `list_workflows` says which ones it runs.
-8. **Hand a question that needs many reads woven together to the agent** with `ask_agent`; if it is still working, read
-   it with `get_agent_answer`.
-9. **Write for the person.** Name records in English ("510(k) decisions", "recalls", "registered trials"), never a
-   dataset id or a table. Say how sure a reading is when the tool says so.
+   to `company_footprint`, `graph_compare`, `lookup`, `recalls_find`, and `trials_find` instead of free text.
+3. **Read every market the question names.** The direct tools cover companies, devices, trials, and US recalls;
+   `list_registers` lists all 91 registers (EU EUDAMED, Canada, Australia, China, Japan, Korea, tenders, Medicare,
+   hospitals, patents, SEC filings) and `read_register` runs any one. Use `batch_read` to run up to 15 reads in parallel.
+4. **Look before you read again.** `search` finds boards, kept findings, workflow runs, tool runs, and registry companies;
+   `fetch` reads one result in full.
+5. **Keep what is worth knowing next time** with `keep_finding`: one line naming the `[read dr_…]` sources that prove it.
+   A finding without a source is refused. `forget_finding` drops one that no longer holds, with the reason.
+6. **Export & track changes directly.** `export_register` exports up to 1,000 rows on Pro (5,000 on Pro Max; 250 on Free
+   Sandbox) as CSV, JSONL, or Parquet via a signed 15-minute link. `changes_since` pulls incremental updates across 7 streams.
+7. **One question with a ready answer is a tool.** `list_tools` shows all 44 lookups; `run_tool` runs any standalone with
+   explicit inputs (optional `board`) and waits up to 45 seconds (`get_tool_run` if still running).
+8. **Deliverables are workflows; ongoing signals are watches.** Use `list_workflows` + `start_workflow` (explicit inputs,
+   no company profile required) and `start_watch` for daily or weekly monitoring.
+9. **Hand complex synthesis to the agent** with `ask_agent` (`get_agent_answer` if still running).
+10. **Write for the person.** Name records in plain English ("510(k) decisions", "recalls", "registered trials"), never a
+    raw dataset id or internal table name.
+
+### Sample responses
+
+`recalls_find` (`{"product_code": "DXY", "limit": 2}`):
+
+```json
+{
+  "read": "dr_czimhe76rx4z9hb3",
+  "ok": true,
+  "data": {
+    "matched": 75,
+    "records": [
+      {
+        "recall_number": "Z-1495-2022",
+        "firm": "St. Jude Medical, Cardiac Rhythm Management Division",
+        "product": "Merlin PCS 3650 programmer Model 3330 software",
+        "product_code": "DXY",
+        "root_cause": "Software design",
+        "status": "Open, Classified",
+        "initiated": "2022-06-17",
+        "pma_numbers": ["P880086", "P140033", "P030035"]
+      }
+    ]
+  }
+}
+```
+
+`export_register` (`{"register": "device_authorizations_find", "arguments": {"product_code": "DXY", "limit": 5}, "format": "csv"}`):
+
+```json
+{
+  "ok": true,
+  "export_id": "exp_2dywu7qyonckn4hx",
+  "register": "device_authorizations_find",
+  "format": "csv",
+  "rows": 5,
+  "bytes": 1220,
+  "download_url": "https://commercializer.ai/api/mcp/exports/eyJpZCI6…",
+  "expires_at": "2026-12-01T15:26:02.521Z",
+  "read": "dr_xcaoesdipjpeor8e"
+}
+```
 
 ### Which tool for what
 
 | Need | Tool |
 | --- | --- |
-| What the workspace holds, by a word | `search`, then `fetch` |
-| The companies in the workspace | `list_profiles`, `get_profile` |
-| A name → canonical identity; a code or term | `resolve`, `lookup` |
-| One company across clearances, registrations, safety and trials | `company_footprint` |
-| A listed company's financials, filings and insiders | `company_profile` (ticker or CIK) |
-| A device's predicates and its chain | `device_trace` (brand, product code or K/DEN/PMA number) |
+| Workspace boards, findings, runs, and companies | `search`, then `fetch` |
+| Optional Canvas Studio boards | `list_boards`, `get_board` |
+| Name → canonical ID; code or term links | `resolve`, `lookup` |
+| One company across clearances, registrations, safety, trials | `company_footprint` |
+| Listed company financials, filings, insiders | `company_profile` |
+| Device predicates and clearance chain | `device_trace` |
 | Two to five companies side by side | `graph_compare` |
-| Registered trials; recalls | `trials_find`, `recalls_find` |
-| Every other register: EU registrations and certificates, Canada, Australia, China, Japan, Korea, tenders, Medicare rates, hospitals, clinicians, adverse events, patents, studies, filings | `list_registers` (with names, their schemas), then `read_register` |
-| Passages from authorised documents | `document_search`, `document_get` |
-| The rest of a long answer | `result_page`, with the `continuation.next_cursor` it gave |
-| Memory of the company | `recall_findings`, `keep_finding`, `forget_finding` |
-| One question, answered | `list_tools`, `run_tool`, `get_tool_run` |
-| Deliverables | `list_workflows`, `start_workflow`, `get_workflow_run`, `get_workflow_step`, `answer_checkpoint`, `note_workflow_run`, `stop_workflow_step` |
-| Standing deliverables | `list_watches`, `start_watch`, `stop_watch` |
-| The agent | `ask_agent`, `get_agent_answer` |
-
-### The workflows, by pack
-
-- **Regulatory:** pathway-decision, submission-checklist, evidence-bar, clinical-tier, launch-readiness,
-  change-assessment, portfolio-upkeep, postmarket-obligations, lifecycle-map, safety-burden, signal-watch,
-  competitor-footprint, similar-patents.
-- **Commercial:** market-entry, go-to-market, market-whitespace, provider-targeting, kol-map, tender-watch,
-  patent-whitespace.
-- **Evidence:** clinical-evidence, trial-map.
-- **Innovation:** need-finding, need-sizing, value-proposition.
-- **Capital:** raise-plan, competitor-financials, deal-screen, ownership-watch.
-- **Programme:** company-analysis (a decision brief from six modules), company-brief (a sourced deck in six acts).
-
-`list_workflows` returns each with its deliverable, steps, the inputs already filled from the profile, and whether the
-plan runs it; one marked `readsProduct` starts from one of the profile's products and refuses with none.
+| Registered trials; FDA recalls | `trials_find`, `recalls_find` |
+| All 91 statutory registers & schemas | `list_registers`, `read_register`, `batch_read` |
+| CSV, JSONL, or Parquet export; incremental changes | `export_register`, `changes_since` |
+| 9 medtech risk & scoring models | `run_wsp` |
+| Authorized document passages & pagination | `document_search`, `document_get`, `result_page` |
+| Shared workspace memory | `recall_findings`, `keep_finding`, `forget_finding` |
+| 44 standalone instant lookups | `list_tools`, `run_tool`, `get_tool_run` |
+| 34 multi-step workflows | `list_workflows`, `start_workflow`, `get_workflow_run`, `get_workflow_step`, `answer_checkpoint`, `note_workflow_run`, `stop_workflow_step` |
+| Daily/weekly register watches | `list_watches`, `start_watch`, `stop_watch` |
+| Commercializer research agent | `ask_agent`, `get_agent_answer` |
 
 ### A typical turn
 
 ```
-get_profile                               who we work for, what is kept
-resolve kind=company text="Shockwave"     → the canonical UUID
+resolve kind=company text="Medtronic"     → canonical UUID
 company_footprint company=<uuid>          → [read dr_…] clearances, registrations, recalls, trials
-recalls_find firm=[<uuid>]                → [read dr_…]
-read_register register=eudamed_devices arguments={manufacturer:[<uuid>]}  → [read dr_…] its EU registrations
-keep_finding text="…" sources=[dr_…]      one line, cited
+recalls_find product_code="DXY" limit=5   → [read dr_…]
+keep_finding text="…" sources=[dr_…]      one cited takeaway saved to workspace memory
 ```
 
-Answer in the person's words with the reads cited, and offer the workflow that would take it further.
+Answer in plain language with every `[read dr_…]` cited.
 
 ## The tools
 
-Every tool runs as you, in the workspace you approved. **Reads** change nothing. **Writes** add something (a finding, a
+Every tool runs as you, in the workspace you approved, with full access and zero company-profile lock. **Reads** change nothing. **Writes** add something (a finding, a
 tool answer, a run, a watch, a question to the agent). **Removes** stop or drop something. Each tool tells your assistant which it is,
 so the assistant can ask you first.
 
@@ -228,10 +252,10 @@ so the assistant can ask you first.
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `search` | Read | Finds what a query names in the workspace (profiles, kept findings, workflow runs) and the registry companies by that name. |
-| `fetch` | Read | One `search` result in full: a profile, a kept finding with its sources, a run with its step headlines, or a registry company's footprint (a cited register read). |
-| `list_profiles` | Read | The companies your workspace holds, and your own profiles in your other workspaces. |
-| `get_profile` | Read | A company as you described it and the findings kept about it, with their sources and age. |
+| `search` | Read | Finds boards, kept findings, workflow runs, tool runs, and registry companies matching a query. |
+| `fetch` | Read | One `search` result in full: a Canvas board (`bd_…`), a kept finding with its sources, a tool run (`tr_…`), a workflow run, or a registry company's footprint (a cited register read). |
+| `list_boards` | Read | Optional Canvas Studio boards in your workspace. |
+| `get_board` | Read | One Canvas Studio board with its description, parameters, and wired nodes. |
 
 ### The registers
 
@@ -249,16 +273,20 @@ Every answer starts with `[read dr_…]`, the id to cite and to keep a finding f
 | `recalls_find` | Read | FDA device recalls with their 510(k) and PMA numbers. |
 | `document_search` | Read | Passages from authorised document collections. |
 | `document_get` | Read | A citable passage in full. |
-| `result_page` | Read | The rest of a long answer, from the cursor it gave. |
-| `list_registers` | Read | Every other register by name: EU registrations, certificates and registered companies; Canadian, Australian and Chinese device registers; Japanese and Korean procedure volumes; public tenders and buyers; Medicare payment rates; hospitals and clinicians; US device listings and adverse event reports; patents, published studies, filings and holders. Asked by name, their input schemas. |
-| `read_register` | Read | Runs one register from `list_registers` with its arguments. |
+| `result_page` | Read | The rest of a long answer, from the cursor it gave (up to 5 pages per cursor; narrow filters for broader queries). |
+| `list_registers` | Read | All 91 governed registers your workspace plan admits, by name: EU registrations, certificates and registered companies; Canadian, Australian and Chinese device registers; Japanese and Korean procedure volumes; Medicare payment rates; US device listings and adverse event reports; patents, published studies, filings and holders; plus public tenders, buyers, hospitals, clinicians and direct queries on Pro and Pro Max. Asked by name, their input schemas. |
+| `read_register` | Read | Runs one register from `list_registers` with its arguments (subject to your workspace's daily register read budget). |
+| `batch_read` | Read | Runs up to 15 governed register reads in parallel inside one call. |
+| `export_register` | Read | Exports up to 1,000 rows on Pro (5,000 on Pro Max; 250 on Free Sandbox) as CSV, JSONL, or Parquet via a signed 15-minute link. |
+| `changes_since` | Read | Pulls incremental statutory updates since an ISO date across 7 feeds (recalls, clearances, warning letters, safety notices, SEC filings, tenders, coverage policies). |
+| `run_wsp` | Read | Runs one of 9 specialized medtech scoring models (MAUDE hazards, 510(k) predicate fit, patent FTO, tender pricing, KOL matching, corporate families). |
 
 ### What is kept
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `recall_findings` | Read | The findings kept about a company that bear on a query; a finding the registers have revised since is marked stale. |
-| `keep_finding` | Write | Keeps one finding in one line, citing the reads that show it; shown on the profile with your assistant's name. |
+| `recall_findings` | Read | Findings kept in workspace memory that bear on a query; a finding the registers have revised since is marked stale. |
+| `keep_finding` | Write | Keeps one finding in one line, citing the `[read dr_…]` reads that show it; shown in workspace memory with your assistant's name. |
 | `forget_finding` | Remove | Drops a kept finding that no longer holds, with the reason; the record of it stays. |
 
 ### Tools
@@ -268,46 +296,51 @@ One question answered in a minute or two, the same answer as the Tools page on c
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `list_tools` | Read | Every tool, with what it answers, its inputs with the values your profile fills them with, and the workflows that go deeper; `category` narrows it to one kind. |
-| `run_tool` | Write | Runs one and waits up to 45 seconds for the answer. The same inputs answered today come back at no cost. Draws on your plan's monthly agent use. |
+| `list_tools` | Read | All 44 standalone lookups with their inputs and follow-up workflows; `category` narrows it to one kind; optional `board` prefills from a Canvas board. |
+| `run_tool` | Write | Runs one standalone with explicit `inputs` (or optional `board`) and waits up to 45 seconds for the answer. Same inputs answered today come back at no cost. |
 | `get_tool_run` | Read | A tool answer that was still running: running, failed with why, or done with its rows and sources. |
 
 #### The 44 tools
 
 | Kind | Tools |
 | --- | --- |
-| Patents and IP | Claim elements · Nearest patents · FTO screen · New filings near me · Patent status check · Patent whitespace |
-| Regulatory route | Product code finder · Device name finder · Predicate finder · Standards cited · Regulation search · MDR class · 510(k) change test · Company devices, every register · Launching everywhere · US pathway · Post-market duties · Filing checklist by market |
+| Identity and registers | Product code finder · Device name finder · Company devices, every register · Your lists |
+| Market access | Predicate finder · Regulation search · MDR class · 510(k) change test · Launching everywhere · US pathway · Filing checklist by market |
+| Obligations | Post-market duties |
+| Evidence | Standards cited · Question map · Evidence for a claim · Trial search · CROs and trial sites · Endpoints in use |
 | Safety | Adverse events · Recalls in a code · Hazards in a code |
-| Clinical evidence | Question map · Evidence for a claim · Trial search · CROs and trial sites · Endpoints in use |
-| Market, payment and buyers | IVF labs · Patient voices · Medicare payment · Open tenders · Who wins tenders · Who distributes in my market · Who does the procedure · Clinicians a company pays · Your lists |
-| Competitors | Claims rivals can make · Who sells in my code · Rivals before revenue · Rival financials · Who owns it |
+| Patents | Claim elements · Nearest patents · FTO screen · Patent status check · Patent whitespace |
+| Demand and payment | Medicare payment · Open tenders · Who wins tenders · Who distributes in my market |
+| Accounts | IVF labs · Who does the procedure |
+| Rivals | Claims rivals can make · Clinicians a company pays · Who sells in my code · Rivals before revenue · Rival financials · Who owns it |
 | Funding | Who's investing in my space · Is this fund still investing · Money without equity · Who to meet on a trip |
+| Voice and need | Patient voices |
+| Watch | New filings near me |
 
 ### Workflows and watches
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `list_workflows` | Read | The workflows you can run on a profile, with what each delivers, its steps, its inputs filled from the profile and whether your plan runs it. |
-| `start_workflow` | Write | Starts one; counts against your plan. |
+| `list_workflows` | Read | Workflows runnable in this workspace, with deliverables, steps, input fields, and plan access — no company profile required. |
+| `start_workflow` | Write | Starts one with explicit `intake` inputs (optional `board`); counts against your plan. |
 | `get_workflow_run` | Read | A run's state, each step's headline, and the question when a step waits. |
 | `get_workflow_step` | Read | One saved step in full, with its sources. |
 | `answer_checkpoint` | Write | Answers a step's question with your choice; changing an answer runs only the steps it affects. |
 | `note_workflow_run` | Write | A note the run reads at its next question. |
 | `stop_workflow_step` | Remove | Ends the running step with what it has. |
-| `list_watches` | Read | Workflows set to run again, with their last run. |
-| `start_watch` | Write | Runs a workflow again every day, week or month. |
-| `stop_watch` | Remove | Stops a watch; its runs stay. |
+| `list_watches` | Read | Active daily or weekly watches in the workspace. |
+| `start_watch` | Write | Monitors a company, FDA product code, patent, CPC class, tender, trial, fund, or workflow daily or weekly. |
+| `stop_watch` | Remove | Stops a watch. |
 
-#### The 29 workflows
+#### The 36 workflows
 
 | Pack | Workflows |
 | --- | --- |
-| Regulatory | Competitor regulatory footprint · Technology landscape · Launch readiness · Change assessment · Holdings and duties · Signal watch · Evidence bar · Clinical tier · Submission checklist · Safety burden · Similar patents |
-| Evidence | Clinical evidence mapper · Trial map |
-| Commercial | Patent whitespace · Business model · Market entry · Market case · Clinician and KOL map · Market whitespace · Provider targeting · Tender and bid watch |
+| Regulatory | Add a product · Competitor regulatory footprint · Technology landscape · Launch readiness · Change assessment · Holdings and duties · Signal watch · Evidence bar · Clinical tier · Submission checklist · Safety burden · Similar patents · Portfolio reconciliation |
+| Evidence | Clinical evidence mapper · Trial map · Rival claims |
+| Commercial | Patent whitespace · Business model · Market entry · Market case · Clinician and KOL map · Market whitespace · Provider targeting · Lab targeting · Accounts and whitespace · Tender and bid watch |
 | Capital | Raise plan · Competitor financial watch · Acquisition and partner screen · Ownership watch |
-| Innovation | Need finding · Need sizing · Value proposition |
+| Innovation | Patient voice · Recorded work · Need finding · Need sizing · Value proposition |
 | Programme | Company analysis |
 
 ### The agent

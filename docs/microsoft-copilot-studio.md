@@ -25,9 +25,9 @@ each person who uses it signs in to Commercializer as themselves.
 
 In the **Test** pane, ask:
 
-> What does Commercializer hold about our company?
+> Pull recent FDA recalls for product code DXY and cite every read.
 
-The activity map shows `get_profile` running and the agent answers with your company.
+The activity map shows `recalls_find` running and the agent answers with cited FDA records.
 
 ## Use it
 

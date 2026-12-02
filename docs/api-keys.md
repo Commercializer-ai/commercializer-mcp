@@ -5,12 +5,11 @@ as you, in one workspace. It works on the MCP server, and nowhere else.
 
 ## Make a key
 
-1. On [commercializer.ai](https://commercializer.ai), open the **MCP** page of the workspace the key should reach.
-2. **Connect an assistant**, choose the client (or **A script or your own code**), then **An API key**.
-3. Name it for where it will live (`CI`, `Build server`), **Continue**, and copy it. It starts `czk_` and is **shown
-   once**; only its last four characters are kept to tell keys apart.
+1. Open [commercializer.ai/assistants](https://commercializer.ai/assistants) (the **MCP** page of your workspace).
+2. Enter an optional label (for example `Cursor`, `CI`, or `Laptop`) and press **Create API key**.
+3. Copy it. It starts `czk_`, grants **full access** to all 39 MCP tools with zero permission checkboxes and zero company-profile lock, and is **shown once**; only its last four characters are kept.
 
-A key signs as the person who made it, in the workspace it was made in, with that person's role. A viewer cannot make
+A key signs as the person who made it, in the workspace it was made in, with full workspace access. A viewer cannot make
 one.
 
 ## Use it on the MCP server
@@ -43,7 +42,7 @@ const client = new Client({ name: 'my-script', version: '1.0.0' });
 await client.connect(new StreamableHTTPClientTransport(new URL('https://commercializer.ai/mcp'), {
   requestInit: { headers: { Authorization: `Bearer ${process.env.COMMERCIALIZER_KEY}` } },
 }));
-const profile = await client.callTool({ name: 'get_profile', arguments: {} });
+const regs = await client.callTool({ name: 'list_registers', arguments: {} });
 ```
 
 In Python, after `pip install mcp`:
@@ -58,7 +57,7 @@ async def main():
     async with streamablehttp_client("https://commercializer.ai/mcp", headers=headers) as (read, write, _):
         async with ClientSession(read, write) as session:
             await session.initialize()
-            print(await session.call_tool("get_profile", {}))
+            print(await session.call_tool("list_registers", {}))
 
 asyncio.run(main())
 ```

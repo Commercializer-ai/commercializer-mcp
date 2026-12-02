@@ -26,9 +26,10 @@ a browser to sign in, so it uses a Commercializer API key kept as a repository s
         "Authorization": "Bearer $COPILOT_MCP_COMMERCIALIZER_KEY"
       },
       "tools": [
-        "search", "fetch", "list_profiles", "get_profile", "resolve", "company_footprint", "company_profile",
+        "search", "fetch", "list_boards", "get_board", "resolve", "company_footprint", "company_profile",
         "device_trace", "graph_compare", "lookup", "trials_find", "recalls_find", "document_search", "document_get",
-        "result_page", "list_registers", "read_register", "recall_findings", "list_tools", "get_tool_run", "list_workflows", "get_workflow_run",
+        "result_page", "list_registers", "read_register", "batch_read", "export_register", "changes_since", "run_wsp",
+        "recall_findings", "list_tools", "get_tool_run", "list_workflows", "get_workflow_run",
         "get_workflow_step", "list_watches", "get_agent_answer"
       ]
     }

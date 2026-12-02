@@ -7,20 +7,20 @@
   },
   "metadata": {
     "description": "Commercial strategy for medical device and life-science companies, read from the governed registers.",
-    "version": "1.3.2"
+    "version": "2.0.0"
   },
   "plugins": [
     {
       "name": "commercializer",
       "source": "./",
       "description": "Commercial strategy for medical device and life-science companies, read from the governed registers.",
-      "version": "1.3.2",
+      "version": "2.0.0",
       "author": {
         "name": "Commercializer",
         "email": "hello@commercializer.ai",
         "url": "https://commercializer.ai"
       },
-      "homepage": "https://commercializer.ai/product/assistant",
+      "homepage": "https://commercializer.ai/docs",
       "repository": "https://github.com/Commercializer-ai/commercializer-mcp",
       "category": "productivity",
       "keywords": [

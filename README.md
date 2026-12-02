@@ -12,11 +12,7 @@ Bring it into the AI assistant you already use.</p>
 <a href="docs/chatgpt.md"><img alt="Add to ChatGPT" src="https://img.shields.io/badge/Add_to-ChatGPT-FF5B14?style=for-the-badge&logo=openai&logoColor=white"></a>
 </p>
 
-Connected, your assistant works on your company the way the [Commercializer](https://commercializer.ai) app does. It reads
-the governed registers (FDA clearances and approvals, EU and other registrations, recalls and adverse event reports,
-registered trials, patents, payments to clinicians, public tenders and company filings), cites every record it uses,
-keeps the findings worth remembering on your company's profile, and runs workflows that deliver a pathway decision, a
-submission checklist, a market entry plan, a competitor footprint or a company brief, asking you at each decision.
+Connected, your assistant works directly with [Commercializer](https://commercializer.ai) with **zero company-profile lock** and **one full-access API key** (or browser sign-in). It reads 91 governed registers (FDA clearances and approvals, EU and global registrations, recalls and adverse event reports, registered trials, patents, Medicare coverage and rates, payments to clinicians, public tenders, and SEC filings), cites every record it uses, exports CSV/JSONL/Parquet slices, keeps findings in shared workspace memory, sets daily or weekly watches, and runs 34 structured workflows.
 
 Everything it does happens as you, in the workspace you choose, and is listed on the **MCP** page of your workspace under
 its name, where you can disconnect it at any time.
@@ -56,8 +52,8 @@ stating a figure, cite every read, keep findings, use the tools, run workflows),
 | --- | --- |
 | `ask` | Hands a question to Commercializer's agent; the answer comes back with every record cited. |
 | `tool` | Answers one question with a tool, every row with its sources. |
-| `run` | Starts a workflow on your company and follows it, answering each checkpoint with you. |
-| `workspace` | Your company and its competitors, what is kept, the watches running, the workflows your plan runs. |
+| `run` | Starts any of 36 workflows with explicit inputs and follows checkpoints with you. |
+| `workspace` | Lists optional Canvas boards, kept workspace findings, active watches, and available workflows. |
 | `setup` | Connects and checks it works. |
 
 It follows the open [Agent Plugins](https://agent-plugins.org) format (`plugin.json`, `mcp.json`, `skills/`) that
@@ -80,16 +76,16 @@ It is also listed in the [MCP Registry](https://registry.modelcontextprotocol.io
 
 [Every tool](docs/tools.md), with what it reads or changes. In short:
 
-- **Read the registers:** `resolve`, `company_footprint`, `company_profile`, `device_trace`, `graph_compare`, `lookup`,
-  `trials_find`, `recalls_find`, `document_search`, `document_get`, and every other register through `list_registers`
-  and `read_register` (EU, Canada, Australia, China, Japan, Korea, tenders, Medicare, hospitals, patents, filings).
-  Every answer starts with a read id you can cite.
-- **Know your company:** `search`, `fetch`, `list_profiles`, `get_profile`, `recall_findings`, `keep_finding`,
-  `forget_finding`.
-- **Answer one question with a tool:** `list_tools`, `run_tool`, `get_tool_run`; 44 tools, from a US pathway and an FTO
-  screen to open tenders, a trial landscape and who is investing in your space.
-- **Run workflows and watches:** `list_workflows`, `start_workflow`, `get_workflow_run`, `answer_checkpoint` and more;
-  29 workflows across regulatory, commercial, evidence, innovation, capital and programme work.
+- **Read 91 registers, batch, export & score:** `resolve`, `company_footprint`, `company_profile`, `device_trace`,
+  `graph_compare`, `lookup`, `trials_find`, `recalls_find`, `document_search`, `document_get`, `list_registers`,
+  `read_register`, `batch_read`, `export_register` (CSV/JSONL/Parquet), `changes_since` (7 streams), and `run_wsp` (9 medtech risk models).
+  Every answer starts with a `[read dr_…]` citation ID.
+- **Workspace boards & shared memory:** `search`, `fetch`, `list_boards`, `get_board`, `recall_findings`, `keep_finding`,
+  `forget_finding` — zero company-profile lock.
+- **Answer one question with a lookup:** `list_tools`, `run_tool`, `get_tool_run`; 44 tools, from a US pathway and an FTO
+  screen to open tenders, a trial landscape and active investors.
+- **Run workflows and watches:** `list_workflows`, `start_workflow`, `get_workflow_run`, `answer_checkpoint`,
+  `list_watches`, `start_watch`, `stop_watch`; 36 workflows across regulatory, commercial, evidence, innovation, capital and programme work.
 - **Ask the agent:** `ask_agent`, `get_agent_answer`.
 
 Try:

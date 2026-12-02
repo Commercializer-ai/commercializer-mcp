@@ -5,7 +5,7 @@ findings and run workflows in any chat.
 
 ## Before you start
 
-- A Commercializer account and a workspace with your company set up ([commercializer.ai](https://commercializer.ai)).
+- A Commercializer account ([commercializer.ai](https://commercializer.ai)) — Free Sandbox includes 25 daily MCP reads with no card required, and no company setup is needed.
 - Any ChatGPT plan, Free included. Custom servers are added on **chatgpt.com** on the web; the desktop and mobile apps
   then use them.
 
@@ -31,14 +31,9 @@ and press **Allow ChatGPT**. You are back on the Plugins page with Commercialize
 
 Start a chat and ask:
 
-> Using Commercializer, what does my workspace hold about our company?
+> Using Commercializer, pull recent FDA recalls for pacemaker product code DXY and cite the reads.
 
-ChatGPT calls `get_profile` and answers with your company's name and the findings kept about it. Then try a register
-read:
-
-> What recalls has our closest competitor had since 2024? Cite the reads.
-
-Each figure carries a `[read dr_…]` id.
+ChatGPT calls `recalls_find` and answers with recall numbers, affected models, dates, and `[read dr_…]` citation IDs.
 
 ## Use it
 

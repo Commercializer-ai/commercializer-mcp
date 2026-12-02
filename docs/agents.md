@@ -5,8 +5,7 @@ workspace, or, where you cannot change your own configuration, give them the exa
 
 ## The server
 
-- **URL:** `https://commercializer.ai/mcp`, MCP over Streamable HTTP (`POST`, JSON-RPC, JSON answers; no event stream,
-  no session; `GET` answers 405).
+- **URL:** `https://commercializer.ai/mcp`, MCP over Streamable HTTP (`POST`, JSON-RPC, JSON answers or optional SSE progress when `Accept: text/event-stream` is sent; `GET` answers 405).
 - **Sign-in:** OAuth 2.1 with PKCE (S256). An unauthenticated request answers 401 with
   `WWW-Authenticate: Bearer resource_metadata="https://commercializer.ai/.well-known/oauth-protected-resource"`; from there
   the authorization server metadata is `https://commercializer.ai/.well-known/oauth-authorization-server`. Register with
@@ -36,7 +35,13 @@ workspace, or, where you cannot change your own configuration, give them the exa
 
 ## Check it works
 
-Call `get_profile`. It returns the person's company as they described it and the findings kept about it. Greet them with
-the company's name. If the workspace holds several companies, it answers with their ids: ask which one, and pass it as
-`profile` from then on. If it answers that the workspace has no company yet, call `list_profiles` and tell them to set
-their company up on commercializer.ai.
+Call `list_registers` or `resolve` (for example `resolve` with `kind: "company"`, `text: "Medtronic"`). Every API key
+and browser sign-in has full workspace access across all 91 governed registers, exports, memory, watches, 44 tools,
+36 workflows, optional Canvas Studio boards, and the agent — with **zero company-profile lock**.
+
+## Upgrading from an earlier connection
+
+Existing API keys (`czk_…`) and OAuth grants were automatically upgraded to full access with zero company-profile lock —
+no new key is needed. If your assistant still shows old company-profile errors or calls removed legacy profile tools,
+start a fresh chat or reconnect the `commercializer` server so it loads the updated 39-tool list, and update the
+`Commercializer-ai/commercializer-mcp` plugin to `v2.0.0`.

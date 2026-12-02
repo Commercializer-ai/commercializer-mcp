@@ -4,10 +4,19 @@
 
 - It works **as you**, in the **one workspace** you approved when you signed in (or the one a key was made in), with
   your role there. It can do nothing you cannot.
-- It can read your company profiles and what is kept about them, read the governed registers, keep and forget findings
-  with their sources, start, steer and stop workflows and watches, and ask Commercializer's agent.
+- It can read all 91 governed registers (subject to your plan tier), export CSV/JSONL/Parquet slices, search optional
+  Canvas Studio boards, keep and forget workspace findings with their sources, run 44 lookups and 36 workflows, manage
+  watches, run 9 medtech risk scoring models, and ask Commercializer's agent — with **zero company-profile lock** and
+  **one full-access API key** (no per-tool permission checkboxes).
 - It cannot see your other workspaces, change members, plans, billing or settings, or read another organisation's data.
-- Workflow runs and research count against your workspace's plan, as the app's own do.
+- Workflow runs, research reads and register access count against your workspace's plan, as the app's own do:
+  - Buyer, hospital, clinician/provider, payment, tender and direct query registers require **Pro** (`$99/seat/mo`) or **Pro Max** (`$199/seat/mo`).
+  - Assistant traffic is rate-limited per workspace (`30` calls/min) and register reads carry daily workspace budgets:
+    - **Free Sandbox (`$0`):** `25` MCP reads/day · `25` unique companies/day · `250`-row exports
+    - **Pro (`$99/seat/mo`):** `1,000` MCP reads/day · `500` unique companies/day · `1,000`-row exports · `$25/seat/mo` compute pool
+    - **Pro Max (`$199/seat/mo`):** `3,000` MCP reads/day · `1,500` unique companies/day · `5,000`-row exports · `$100/seat/mo` compute pool (4× Pro)
+    - **Enterprise (Custom):** `5,000+` MCP reads/day · custom pools & sovereign vaults
+  - `result_page` pagination is capped at `5` pages per cursor.
 
 ## What is kept
 

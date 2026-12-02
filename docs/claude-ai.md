@@ -5,7 +5,7 @@ registers for your company, keep findings and run workflows.
 
 ## Before you start
 
-- A Commercializer account and a workspace with your company set up ([commercializer.ai](https://commercializer.ai)).
+- A Commercializer account ([commercializer.ai](https://commercializer.ai)) — Free Sandbox includes 25 daily MCP reads with no card required, and no company setup is needed.
 - A Claude plan that can add custom connectors (Free allows one; Pro, Max, Team and Enterprise more). On Team and
   Enterprise an owner adds it for the organisation first; see [For a team](#for-a-team).
 
@@ -29,7 +29,7 @@ In a new chat, ask:
 
 > What does Commercializer hold about our company?
 
-Claude calls `get_profile` and answers with your company and the findings kept about it.
+Claude calls `recalls_find` (or `resolve` + `company_footprint`) and answers with verifiable `[read dr_…]` citations.
 
 ## Use it
 

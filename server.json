@@ -3,8 +3,8 @@
   "name": "ai.commercializer/commercializer",
   "title": "Commercializer",
   "description": "Commercial strategy for medical device and life-science companies, read from the governed registers.",
-  "version": "1.3.2",
-  "websiteUrl": "https://commercializer.ai/product/assistant",
+  "version": "2.0.0",
+  "websiteUrl": "https://commercializer.ai/docs",
   "repository": {
     "url": "https://github.com/Commercializer-ai/commercializer-mcp",
     "source": "github"

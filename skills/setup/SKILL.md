@@ -9,12 +9,14 @@ Help the person connect Commercializer.
    sign-in their client offers for the `commercializer` server (in most clients a "Connect", "Sign in" or
    "Authenticate" button beside it; in Claude Code `/mcp`, in Codex `codex mcp login commercializer`). A page on
    commercializer.ai opens: they sign in, choose the workspace it reaches and press Allow.
-2. With no account yet, they start one at https://commercializer.ai; every plan begins with a trial.
-3. Once connected, call `get_profile` and greet them with their company's name and one line of what is kept about it.
-   A workspace holding several companies answers with their ids: greet them with those names and ask which to work on.
-   With no company yet, call `list_profiles` and say they can set their company up on commercializer.ai.
-4. If a tool answers that the workspace's plan does not run something, name the plan that does.
+2. With no account yet, they start one at https://commercializer.ai — Free Sandbox is permanent ($0, no card) and
+   includes 25 daily MCP reads.
+3. Once connected, call `list_registers` (or `resolve` with `kind: "company"`, `text: "Medtronic"`) and confirm full
+   access with zero company-profile lock. Call `list_boards` only if they ask about Canvas Studio boards in their
+   workspace.
+4. If a tool answers that a register requires Pro, mention Pro ($99/seat/mo, 1,000 MCP reads/day) or Pro Max
+   ($199/seat/mo, 3,000 MCP reads/day & 4× compute pool) on commercializer.ai/billing.
 
-A client that cannot open a browser (a script, a CI job, the GitHub Copilot coding agent) uses an API key instead: made
-on the MCP page of commercializer.ai, sent as `Authorization: Bearer <key>`. The full guide for each client is at
-https://github.com/Commercializer-ai/commercializer-mcp/tree/main/docs.
+A client that cannot open a browser (a script, a CI job, the GitHub Copilot coding agent) uses one full-access API key
+instead: made on the **MCP** page (`commercializer.ai/assistants`), sent as `Authorization: Bearer czk_…`. Full client
+guides live at https://commercializer.ai/docs and https://github.com/Commercializer-ai/commercializer-mcp/tree/main/docs.
