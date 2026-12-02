@@ -25,7 +25,7 @@ curl https://commercializer.ai/api/v1/registers \
 curl -X POST https://commercializer.ai/api/v1/registers/global_device_registers_find \
   -H "Authorization: Bearer $COMMERCIALIZER_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"register":"swissdamed","limit":5}'
+  -d '{"register":"ch_swissdamed","limit":5}'
 ```
 
 Available endpoints (documented at `https://commercializer.ai/api/v1/openapi.json`): `GET /api/v1/registers`, `POST /api/v1/registers/:name`, `POST /api/v1/registers/batch` (5 Sandbox / 15 Pro & Pro Max / 25 Enterprise), `POST /api/v1/query` (governed SQL, Pro+), `POST /api/v1/exports` (CSV/JSONL signed link), `GET /api/v1/changes`, and `POST /api/v1/wsp/:model`.
